@@ -16,7 +16,7 @@ public class TransfersController {
     }
 
     @PostMapping()
-    public ResponseEntity<TransferResponse> transfer(@RequestBody @Valid TransferRequest req) {
+    public ResponseEntity<Void> transfer(@RequestBody @Valid TransferRequest req) {
         transferService.executeTransfer(req.fromAccountId(), req.toAccountId(), req.amount());
 
         return ResponseEntity.ok().build();
