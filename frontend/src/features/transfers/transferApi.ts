@@ -1,5 +1,5 @@
 import { InsufficientFundsError } from "@/features/services/accountsApi"
-import { apiUrl } from "@/lib/api"
+import { apiUrl, problemDetail } from "@/lib/api"
 
 export class InvalidTransferError extends Error {
     constructor(message: string) {
@@ -18,7 +18,7 @@ export const transfer = async (fromAccountId: number, toAccountId: number, amoun
         throw new InsufficientFundsError()
     }
     if (response.status === 400) {
-        throw new InvalidTransferError(await response.text())
+        throw new InvalidTransferError(await problemDetail(response))
     }
     if (!response.ok) {
         throw new Error("Failed to transfer")
