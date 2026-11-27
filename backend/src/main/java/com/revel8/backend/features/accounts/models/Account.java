@@ -31,7 +31,7 @@ public class Account {
         return balance.get();
     }
 
-    public <T> T executeInTransaction(java.util.concurrent.Callable<T> action) {
+    public <T> T executeWithLock(java.util.concurrent.Callable<T> action) {
         try {
             if (lock.tryLock(LOCK_TIMEOUT_IN_MS, TimeUnit.MILLISECONDS)) {
                 try {
@@ -56,7 +56,9 @@ public class Account {
         if (amount <= 0)
             throw new IllegalArgumentException("Deposit amount must be positive");
 
-        return executeInTransaction(() -> {
+        return executeWithLock(() -> {
+            if (amount + balance.get() > Long.MAX_VALUE)
+                throw new IllegalArgumentException("Deposit would cause overflow");
             return balance.addAndGet(amount);
         });
     }
@@ -65,7 +67,7 @@ public class Account {
         if (amount <= 0)
             throw new IllegalArgumentException("Withdraw amount must be positive");
 
-        return executeInTransaction(() -> {
+        return executeWithLock(() -> {
             if (balance.get() < amount)
                 throw new InsufficientFundsException();
 

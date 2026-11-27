@@ -38,8 +38,9 @@ public class TransferService {
         var firstToLock = fromAccountId < toAccountId ? from : to;
         var secondToLock = fromAccountId < toAccountId ? to : from;
 
-        firstToLock.executeInTransaction(() -> {
-            secondToLock.executeInTransaction(() -> {
+        firstToLock.executeWithLock(() -> {
+            secondToLock.executeWithLock(() -> {
+                
                 if (from.getBalance() < amount)
                     throw new InsufficientFundsException();
 
