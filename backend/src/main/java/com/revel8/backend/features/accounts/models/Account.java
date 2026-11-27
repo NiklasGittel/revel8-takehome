@@ -1,13 +1,19 @@
 package com.revel8.backend.features.accounts.models;
 
+import com.revel8.backend.common.exceptions.InsufficientFundsException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class Account {
     // Assumption: Int is big enough for the number of accounts we're having
     private static AtomicInteger nextId = new AtomicInteger(1);
-    private AtomicLong balance;
+    private static final int LOCK_TIMEOUT_IN_MS = 2000;
 
+    private final Lock lock = new ReentrantLock();
+    private AtomicLong balance;
 
     private final int id;
 
@@ -22,5 +28,45 @@ public class Account {
 
     public long getBalance() {
         return balance.get();
+    }
+
+    public <T> T executeInTransaction(java.util.concurrent.Callable<T> action) {
+        try {
+            if (lock.tryLock(LOCK_TIMEOUT_IN_MS, TimeUnit.MILLISECONDS)) {
+                try {
+                    return action.call();
+                } finally {
+                    lock.unlock();
+                }
+            } else {
+                throw new RuntimeException("Could not acquire lock within timeout");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Thread interrupted while trying to acquire lock", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Exception during transaction", e);
+        }
+    }
+
+    public long deposit(long amount) {
+        if (amount <= 0)
+            throw new IllegalArgumentException("Deposit amount must be positive");
+
+        return executeInTransaction(() -> {
+            return balance.addAndGet(amount);
+        });
+    }
+
+    public long withdraw(long amount) {
+        if (amount <= 0)
+            throw new IllegalArgumentException("Withdraw amount must be positive");
+
+        return executeInTransaction(() -> {
+            if (balance.get() < amount)
+                throw new InsufficientFundsException();
+
+            return balance.addAndGet(-amount);
+        });
     }
 }

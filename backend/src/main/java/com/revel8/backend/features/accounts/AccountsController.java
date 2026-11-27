@@ -6,7 +6,12 @@ import org.springframework.web.bind.annotation.*;
 import com.revel8.backend.features.accounts.dtos.CreateAccountResponse;
 import com.revel8.backend.features.accounts.dtos.GetAccountResponse;
 import com.revel8.backend.features.accounts.dtos.GetAccountsResponse;
+import com.revel8.backend.features.accounts.dtos.WithdrawRequest;
+import com.revel8.backend.features.accounts.dtos.WithdrawResponse;
+import com.revel8.backend.features.accounts.dtos.DepositRequest;
+import com.revel8.backend.features.accounts.dtos.DepositResponse;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 
@@ -47,5 +52,23 @@ public class AccountsController {
                         .toArray(GetAccountResponse[]::new),
                 offset,
                 limit));
+    }
+
+    // Endpoints are not strictly RESTful, but follow the pattern of POST for
+    // actions like deposit and withdraw
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<DepositResponse> deposit(@PathVariable @Positive int id,
+            @Valid @RequestBody DepositRequest req) {
+        var account = accountsService.getAccount(id);
+        var newBalance = account.deposit(req.amount());
+        return ResponseEntity.ok(new DepositResponse(account.getId(), newBalance));
+    }
+
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<WithdrawResponse> withdraw(@PathVariable @Positive int id,
+            @Valid @RequestBody WithdrawRequest req) {
+        var account = accountsService.getAccount(id);
+        var newBalance = account.withdraw(req.amount());
+        return ResponseEntity.ok(new WithdrawResponse(account.getId(), newBalance));
     }
 }
