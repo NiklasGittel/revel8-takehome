@@ -1,6 +1,7 @@
 package com.revel8.backend.features.accounts.models;
 
 import com.revel8.backend.common.exceptions.InsufficientFundsException;
+import com.revel8.backend.common.exceptions.AccountNotFoundException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -44,6 +45,8 @@ public class Account {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("Thread interrupted while trying to acquire lock", e);
+        } catch (InsufficientFundsException | IllegalArgumentException | AccountNotFoundException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Exception during transaction", e);
         }
