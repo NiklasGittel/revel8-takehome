@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class TransferRepository {
-    private static final int TRANSACTIONS_TO_STORE = 100;
+    private static final int TRANSACTIONS_TO_STORE = 50;
 
     private final Map<Integer, ArrayDeque<TransferRecord>> transactions = new ConcurrentHashMap<>();
 
