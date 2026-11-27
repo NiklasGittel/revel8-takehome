@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useVirtualizer } from "@tanstack/react-virtual"
+import { Button } from "@/components/ui/button"
+import { PlusIcon } from "lucide-react"
 import AccountListItem from "./AccountListItem"
 import AccountsPagination from "./AccountsPagination"
 import DepositDialog from "./DepositDialog"
@@ -17,6 +19,7 @@ type AccountListProps = {
     onOffsetChange: (offset: number) => void
     onLimitChange: (limit: number) => void
     onAccountsChanged: () => void
+    onAddAccount: () => void
 }
 
 const ROW_HEIGHT = 40
@@ -30,6 +33,7 @@ const AccountList = ({
     onOffsetChange,
     onLimitChange,
     onAccountsChanged,
+    onAddAccount,
 }: AccountListProps) => {
     const [activeAction, setActiveAction] = useState<{ type: AccountAction; accountId: number } | null>(null)
 
@@ -105,6 +109,12 @@ const AccountList = ({
                 onOffsetChange={onOffsetChange}
                 onLimitChange={onLimitChange}
             />
+            <div className="flex justify-center mt-4">
+                <Button variant="outline" onClick={onAddAccount}>
+                    <PlusIcon />
+                    Add account
+                </Button>
+            </div>
             {activeAction?.type === "deposit" && (
                 <DepositDialog
                     accountId={activeAction.accountId}

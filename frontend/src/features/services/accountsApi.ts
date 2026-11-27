@@ -16,6 +16,15 @@ export const fetchAccounts = async (offset: number, limit: number): Promise<Acco
     return response.json()
 }
 
+export const createAccount = async (): Promise<number> => {
+    const response = await fetch("http://localhost:8080/api/v1/accounts", { method: "POST" })
+    if (!response.ok) {
+        throw new Error("Failed to create account")
+    }
+    const data = await response.json()
+    return data.accountId
+}
+
 export const deposit = async (accountId: number, amount: number): Promise<void> => {
     const response = await fetch(`http://localhost:8080/api/v1/accounts/${accountId}/deposit`, {
         method: "POST",

@@ -1,6 +1,6 @@
 import type { AccountsPage } from "./features/accounts/types"
 import { useCallback, useEffect, useState } from "react"
-import { fetchAccounts } from "./features/services/accountsApi"
+import { createAccount, fetchAccounts } from "./features/services/accountsApi"
 import AccountList from "./features/accounts/components/AccountList"
 
 const DEFAULT_PAGE_SIZE = 50
@@ -24,6 +24,16 @@ export function App() {
     loadAccounts()
   }, [loadAccounts])
 
+  const onAddAccount = useCallback(() => {
+    createAccount()
+      .then(() => {
+        const lastPageOffset = Math.floor(page.total / limit) * limit
+        if (lastPageOffset === offset) loadAccounts()
+        else setOffset(lastPageOffset)
+      })
+      .catch(console.error)
+  }, [page.total, limit, offset, loadAccounts])
+
   const onLimitChange = useCallback((nextLimit: number) => {
     setLimit(nextLimit)
     setOffset(0)
@@ -42,6 +52,7 @@ export function App() {
             onOffsetChange={setOffset}
             onLimitChange={onLimitChange}
             onAccountsChanged={loadAccounts}
+            onAddAccount={onAddAccount}
           />
         </div>
       </div>
