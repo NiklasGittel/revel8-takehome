@@ -2,52 +2,53 @@ import { Button } from "@/components/ui/button"
 import type { Account } from "../types"
 import { formatEuro } from "@/lib/currency"
 import { BanknoteArrowDownIcon, BanknoteArrowUpIcon, SendIcon } from "lucide-react"
-import DepositDialog from "./DepositDialog"
-import { useState } from "react"
-import WithdrawDialog from "./WithdrawDialog"
 
 type AccountListItemProps = {
     account: Account
-    onAccountsChanged: () => void
+    onDepositClick: (accountId: number) => void
+    onWithdrawClick: (accountId: number) => void
+    onTransferClick: (accountId: number) => void
 }
 
-const AccountListItem = ({ account, onAccountsChanged }: AccountListItemProps) => {
-
-    const [isDepositOpen, setIsDepositOpen] = useState(false)
-    const [isWithdrawOpen, setIsWithdrawOpen] = useState(false)
-
-    const onDepositClick = () => setIsDepositOpen(true)
-    const onWithdrawClick = () => setIsWithdrawOpen(true)
-    const onTransferClick = () => { }
-
+const AccountListItem = ({
+    account,
+    onDepositClick,
+    onWithdrawClick,
+    onTransferClick,
+}: AccountListItemProps) => {
     return (
-        <li key={account.id} className="flex gap-1">
-            <div>Account ID: {account.id}</div>
-            <div className="font-medium text-muted-foreground">Balance: {formatEuro(account.balance)}</div>
-            <div>
-                <Button size="icon" variant="ghost" onClick={onWithdrawClick}>
+        <div className="flex h-full items-center gap-4 whitespace-nowrap">
+            <div className="w-40 shrink-0">Account ID: {account.id}</div>
+            <div className="shrink-0 font-medium text-muted-foreground">
+                Balance: {formatEuro(account.balance)}
+            </div>
+            <div className="ml-auto flex">
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Withdraw from account ${account.id}`}
+                    onClick={() => onWithdrawClick(account.id)}
+                >
                     <BanknoteArrowDownIcon />
                 </Button>
-                <Button size="icon" variant="ghost" onClick={onDepositClick}>
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Deposit to account ${account.id}`}
+                    onClick={() => onDepositClick(account.id)}
+                >
                     <BanknoteArrowUpIcon />
                 </Button>
-                <Button size="icon" variant="ghost" onClick={onTransferClick}>
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Transfer from account ${account.id}`}
+                    onClick={() => onTransferClick(account.id)}
+                >
                     <SendIcon />
                 </Button>
             </div>
-            <DepositDialog
-                accountId={account.id}
-                open={isDepositOpen}
-                onOpenChange={setIsDepositOpen}
-                onDeposited={onAccountsChanged}
-            />
-            <WithdrawDialog
-                accountId={account.id}
-                open={isWithdrawOpen}
-                onOpenChange={setIsWithdrawOpen}
-                onWithdrawn={onAccountsChanged}
-            />
-        </li>
+        </div>
     )
 }
 

@@ -1,26 +1,48 @@
-import type { Account } from "./features/accounts/types"
+import type { AccountsPage } from "./features/accounts/types"
 import { useCallback, useEffect, useState } from "react"
 import { fetchAccounts } from "./features/services/accountsApi"
 import AccountList from "./features/accounts/components/AccountList"
 
+const DEFAULT_PAGE_SIZE = 50
+
 export function App() {
 
-  const [accounts, setAccounts] = useState<Account[]>([])
+  const [offset, setOffset] = useState(0)
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE)
+  const [page, setPage] = useState<AccountsPage>({
+    accounts: [],
+    offset: 0,
+    limit: DEFAULT_PAGE_SIZE,
+    total: 0,
+  })
 
   const loadAccounts = useCallback(() => {
-    fetchAccounts().then(setAccounts).catch(console.error)
-  }, [])
+    fetchAccounts(offset, limit).then(setPage).catch(console.error)
+  }, [offset, limit])
 
   useEffect(() => {
     loadAccounts()
   }, [loadAccounts])
 
+  const onLimitChange = useCallback((nextLimit: number) => {
+    setLimit(nextLimit)
+    setOffset(0)
+  }, [])
+
   return (
     <div className="flex min-h-svh p-6">
-      <div className="flex flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Fast & Reckless Bank</h1>
-          <AccountList accounts={accounts} onAccountsChanged={loadAccounts} />
+      <div className="flex w-full flex-col gap-4 text-sm leading-loose">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-medium">Fast &amp; Reckless Bank</h1>
+          <AccountList
+            accounts={page.accounts}
+            offset={page.offset}
+            limit={page.limit}
+            total={page.total}
+            onOffsetChange={setOffset}
+            onLimitChange={onLimitChange}
+            onAccountsChanged={loadAccounts}
+          />
         </div>
       </div>
     </div>

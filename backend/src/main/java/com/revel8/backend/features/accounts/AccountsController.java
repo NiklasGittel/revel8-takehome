@@ -14,6 +14,7 @@ import com.revel8.backend.features.accounts.dtos.DepositResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -40,7 +41,7 @@ public class AccountsController {
 
     @GetMapping
     public ResponseEntity<GetAccountsResponse> getAccounts(
-            @RequestParam(required = false) @Positive Integer offset,
+            @RequestParam(required = false) @PositiveOrZero Integer offset,
             @RequestParam(required = false) @Positive @Max(200) Integer limit) {
         if (offset == null)
             offset = 0;
@@ -51,7 +52,8 @@ public class AccountsController {
                 accounts.stream().map(account -> new GetAccountResponse(account.getId(), account.getBalance()))
                         .toArray(GetAccountResponse[]::new),
                 offset,
-                limit));
+                limit,
+                accountsService.countAccounts()));
     }
 
     // Endpoints are not strictly RESTful, but follow the pattern of POST for

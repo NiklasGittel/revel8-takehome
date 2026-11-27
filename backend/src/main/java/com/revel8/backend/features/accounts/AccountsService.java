@@ -29,4 +29,8 @@ public class AccountsService {
     public Collection<Account> getAccounts(Integer offset, Integer limit) {
         return accountsRepository.getAccounts(offset, limit);
     }
+
+    public int countAccounts() {
+        return accountsRepository.countAccounts();
+    }
 }
