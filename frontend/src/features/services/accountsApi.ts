@@ -1,4 +1,5 @@
 import type { AccountsPage } from "../accounts/types"
+import { apiUrl } from "@/lib/api"
 
 export class InsufficientFundsError extends Error {
     constructor() {
@@ -9,7 +10,7 @@ export class InsufficientFundsError extends Error {
 
 export const fetchAccounts = async (offset: number, limit: number): Promise<AccountsPage> => {
     const params = new URLSearchParams({ offset: String(offset), limit: String(limit) })
-    const response = await fetch(`http://localhost:8080/api/v1/accounts?${params}`)
+    const response = await fetch(`${apiUrl("/accounts")}?${params}`)
     if (!response.ok) {
         throw new Error("Failed to fetch accounts")
     }
@@ -17,7 +18,7 @@ export const fetchAccounts = async (offset: number, limit: number): Promise<Acco
 }
 
 export const createAccount = async (): Promise<number> => {
-    const response = await fetch("http://localhost:8080/api/v1/accounts", { method: "POST" })
+    const response = await fetch(apiUrl("/accounts"), { method: "POST" })
     if (!response.ok) {
         throw new Error("Failed to create account")
     }
@@ -26,7 +27,7 @@ export const createAccount = async (): Promise<number> => {
 }
 
 export const deposit = async (accountId: number, amount: number): Promise<void> => {
-    const response = await fetch(`http://localhost:8080/api/v1/accounts/${accountId}/deposit`, {
+    const response = await fetch(apiUrl(`/accounts/${accountId}/deposit`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: amount }),
@@ -37,7 +38,7 @@ export const deposit = async (accountId: number, amount: number): Promise<void> 
 }
 
 export const withdraw = async (accountId: number, amount: number): Promise<void> => {
-    const response = await fetch(`http://localhost:8080/api/v1/accounts/${accountId}/withdraw`, {
+    const response = await fetch(apiUrl(`/accounts/${accountId}/withdraw`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: amount }),

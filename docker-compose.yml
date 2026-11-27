@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - SPRING_APPLICATION_NAME=backend
+    container_name: revel8-backend
+    networks:
+      - revel8-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    container_name: revel8-frontend
+    networks:
+      - revel8-network
+
+networks:
+  revel8-network:
+    driver: bridge

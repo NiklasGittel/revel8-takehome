@@ -1,0 +1,4 @@
+# Local env overrides (keep .env.example tracked)
+.env
+.env.*
+!.env.example
