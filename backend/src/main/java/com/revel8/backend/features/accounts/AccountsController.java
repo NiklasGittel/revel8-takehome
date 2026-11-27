@@ -47,13 +47,14 @@ public class AccountsController {
             offset = 0;
         if (limit == null)
             limit = 200;
-        var accounts = accountsService.getAccounts(offset, limit);
+        var page = accountsService.getAccounts(offset, limit);
         return ResponseEntity.ok(new GetAccountsResponse(
-                accounts.stream().map(account -> new GetAccountResponse(account.getId(), account.getBalance()))
+                page.accounts().stream()
+                        .map(account -> new GetAccountResponse(account.getId(), account.getBalance()))
                         .toArray(GetAccountResponse[]::new),
                 offset,
                 limit,
-                accountsService.countAccounts()));
+                page.total()));
     }
 
     // Endpoints are not strictly RESTful, but follow the pattern of POST for

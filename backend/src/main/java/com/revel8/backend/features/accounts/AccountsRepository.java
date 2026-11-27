@@ -1,12 +1,13 @@
 package com.revel8.backend.features.accounts;
 import com.revel8.backend.common.exceptions.AccountNotFoundException;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.Comparator;
 
 import org.springframework.stereotype.Repository;
 
 import com.revel8.backend.features.accounts.models.Account;
+import com.revel8.backend.features.accounts.models.AccountsPage;
 
 @Repository
 public class AccountsRepository {
@@ -19,21 +20,16 @@ public class AccountsRepository {
         return account;
     }
 
-    public Collection<Account> getAccounts(Integer offset, Integer limit) {
-        if (offset != null && offset > accounts.size())
-            throw new IllegalArgumentException("Offset cannot be greater than the amount of accounts");
+    public AccountsPage getAccounts(Integer offset, Integer limit) {
+        var snapshot = new ArrayList<>(this.accounts.values());
+        snapshot.sort(Comparator.comparingInt(Account::getId));
 
-        var accounts = this.accounts.values().stream()
-                .sorted(Comparator.comparingInt(Account::getId))
+        var page = snapshot.stream()
                 .skip(offset == null ? 0L : offset);
 
-        return limit == null
-                ? accounts.toList()
-                : accounts.limit(limit).toList();
-    }
-
-    public int countAccounts() {
-        return accounts.size();
+        return new AccountsPage(
+                limit == null ? page.toList() : page.limit(limit).toList(),
+                snapshot.size());
     }
 
     public void putAccount(Account account) {

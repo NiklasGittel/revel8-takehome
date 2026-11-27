@@ -1,10 +1,9 @@
 package com.revel8.backend.features.accounts;
 
-import java.util.Collection;
-
 import org.springframework.stereotype.Service;
 
 import com.revel8.backend.features.accounts.models.Account;
+import com.revel8.backend.features.accounts.models.AccountsPage;
 
 @Service
 public class AccountsService {
@@ -26,11 +25,7 @@ public class AccountsService {
         return accountsRepository.getAccount(id);
     }
 
-    public Collection<Account> getAccounts(Integer offset, Integer limit) {
+    public AccountsPage getAccounts(Integer offset, Integer limit) {
         return accountsRepository.getAccounts(offset, limit);
-    }
-
-    public int countAccounts() {
-        return accountsRepository.countAccounts();
     }
 }
