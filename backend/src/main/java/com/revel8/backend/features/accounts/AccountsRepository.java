@@ -3,11 +3,11 @@ import com.revel8.backend.common.exceptions.AccountNotFoundException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Collection;
 
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
 import com.revel8.backend.features.accounts.models.Account;
 
-@Service
+@Repository
 public class AccountsRepository {
     private ConcurrentHashMap<Integer, Account> accounts = new ConcurrentHashMap<>();
 
