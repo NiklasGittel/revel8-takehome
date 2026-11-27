@@ -3,7 +3,6 @@ package com.revel8.backend.features.transfers;
 import org.springframework.stereotype.Service;
 
 import com.revel8.backend.common.exceptions.AccountNotFoundException;
-import com.revel8.backend.common.exceptions.InsufficientFundsException;
 import com.revel8.backend.features.accounts.AccountsService;
 import com.revel8.backend.features.accounts.models.Account;
 
@@ -41,14 +40,18 @@ public class TransferService {
         firstToLock.executeWithLock(() -> {
             secondToLock.executeWithLock(() -> {
                 
-                if (from.getBalance() < amount)
-                    throw new InsufficientFundsException();
+                from.checkCanWithdraw(amount);
+                to.checkCanDeposit(amount);
+                var transferRecord = new TransferRecord(fromAccountId, toAccountId, amount);
 
                 from.withdraw(amount);
-                to.deposit(amount);
-
-                var transferRecord = new TransferRecord(fromAccountId, toAccountId, amount);
-                transferRepository.addTransfer(transferRecord);
+                try {
+                    to.deposit(amount);
+                    transferRepository.addTransfer(transferRecord);
+                } catch (Exception e) {
+                    from.deposit(amount); // rollback
+                    throw e;
+                }
                 return null;
             });
             return null;

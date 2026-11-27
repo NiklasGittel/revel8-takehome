@@ -14,7 +14,7 @@ public class Account {
     private static final int LOCK_TIMEOUT_IN_MS = 2000;
 
     private final Lock lock = new ReentrantLock();
-    private AtomicLong balance;
+    private final AtomicLong balance;
 
     private final int id;
 
@@ -52,25 +52,33 @@ public class Account {
         }
     }
 
-    public long deposit(long amount) {
+    
+    public void checkCanWithdraw(long amount) {
+        if (amount <= 0)
+            throw new IllegalArgumentException("Withdraw amount must be positive");
+
+        if (balance.get() < amount)
+            throw new InsufficientFundsException();
+    }
+
+    public void checkCanDeposit(long amount) {
         if (amount <= 0)
             throw new IllegalArgumentException("Deposit amount must be positive");
 
+        if (balance.get() > Long.MAX_VALUE - amount)
+            throw new IllegalArgumentException("Deposit would exceed the maximum balance");
+    }
+
+    public long deposit(long amount) {
         return executeWithLock(() -> {
-            if (amount + balance.get() > Long.MAX_VALUE)
-                throw new IllegalArgumentException("Deposit would cause overflow");
+            checkCanDeposit(amount);
             return balance.addAndGet(amount);
         });
     }
 
     public long withdraw(long amount) {
-        if (amount <= 0)
-            throw new IllegalArgumentException("Withdraw amount must be positive");
-
         return executeWithLock(() -> {
-            if (balance.get() < amount)
-                throw new InsufficientFundsException();
-
+            checkCanWithdraw(amount);
             return balance.addAndGet(-amount);
         });
     }
