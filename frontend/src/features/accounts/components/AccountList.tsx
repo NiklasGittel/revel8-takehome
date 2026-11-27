@@ -66,7 +66,7 @@ const AccountList = ({
     const virtualRows = virtualizer.getVirtualItems()
 
     return (
-        <div className="flex w-full max-w-3xl flex-col gap-2">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
             <p className="font-bold">Accounts:</p>
             <div
                 ref={scrollRef}

@@ -32,7 +32,7 @@ export function App() {
   return (
     <div className="flex min-h-svh p-6">
       <div className="flex w-full flex-col gap-4 text-sm leading-loose">
-        <div className="flex flex-col gap-2">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
           <h1 className="font-medium">Fast &amp; Reckless Bank</h1>
           <AccountList
             accounts={page.accounts}
